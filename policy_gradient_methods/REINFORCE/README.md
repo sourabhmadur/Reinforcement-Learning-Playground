@@ -1,21 +1,23 @@
-# Training REINFORCE Monte-Carlo Policy-Gradient Control (episodic) algoritm for Cart Pole environment
+# Training REINFORCE Monte-Carlo Policy-Gradient Control (episodic) algorithm for Cart Pole environment
 
-# Algorithn
+# Algorithm
 
 From Sutton-Barto
 
 ![Algo](algorithm.png)
 
-# Some Questions that came up during training : 
+# Some questions that came up during training : 
 - what nn to use for the policy network in CartPole environment? how to decide the architecture?  
     -> inputs outputs are fixed. prefer shallower networks as deep networks are harder to train on noisier gradient
 - Hyperparams - what learning rate to use, gamma,
 -> choose gamma by thinking about problem - how many steps to look ahead to attribute the current action
-# problems encountered
+# Problems encountered
 - nan of log prob to avoid nan -> clamp the probability output of the policy network between a small epsilon and 1-epsilon
 - single episode rewards are too spiky -> averaging of rewards over time to see the trend as single episode rewar
 
 # Results
+
+## Reward over time
 
 ![Episode length over training, with the 100-episode average](reinforce_from_scratch_cartpole.png)
 

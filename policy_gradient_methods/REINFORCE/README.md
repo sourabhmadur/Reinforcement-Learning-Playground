@@ -1,3 +1,11 @@
+# Training REINFORCE Monte-Carlo Policy-Gradient Control (episodic) algoritm for Cart Pole environment
+
+# Algorithn
+
+From Sutton-Barto
+
+![Algo](algorithm.png)
+
 # Some Questions that came up during training : 
 - what nn to use for the policy network in CartPole environment? how to decide the architecture?  
     -> inputs outputs are fixed. prefer shallower networks as deep networks are harder to train on noisier gradient

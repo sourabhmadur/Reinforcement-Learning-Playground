@@ -9,7 +9,7 @@ From Sutton-Barto
 # Some questions that came up during training : 
 - what nn to use for the policy network in CartPole environment? how to decide the architecture?  
     -> inputs outputs are fixed. prefer shallower networks as deep networks are harder to train on noisier gradient
-- Hyperparams - what learning rate to use, gamma,
+- Hyperparams - what learning rate to use, gamma?
 -> choose gamma by thinking about problem - how many steps to look ahead to attribute the current action
 # Problems encountered
 - nan of log prob to avoid nan -> clamp the probability output of the policy network between a small epsilon and 1-epsilon

@@ -14,3 +14,6 @@ env/
 # Editor and macOS
 .vscode/
 .DS_Store
+
+# Personal scratch notebook
+/test.ipynb

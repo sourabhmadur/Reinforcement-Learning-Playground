@@ -7,4 +7,8 @@
 # Contents 
 
 1. REINFORCE - On cart pole environment
-2. Tabular methods - Policy iteration and value iteration on a simple grid world
+    - [Monte-Carlo REINFORCE](policy_gradient_methods/REINFORCE/REINFORCE_MC/README.md)
+    - [Monte-Carlo REINFORCE with baseline](policy_gradient_methods/REINFORCE/REINFORCE_MC_baseline/README.md)
+2. [Tabular methods](tabular_methods/README.md) - On a simple 4x4 grid world
+    - [Policy iteration](tabular_methods/policy_iteration_gridworld.py)
+    - [Value iteration](tabular_methods/value_iteration_gridworld.py)

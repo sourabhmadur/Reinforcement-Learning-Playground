@@ -30,6 +30,19 @@ From Sutton-Barto
 
 Both policy iteration and value iteration converge to the following optimal state values and optimal policy. `G` is the terminal state, and cells with two arrows have two equally good actions.
 
+### How the policy evolves in policy iteration
+
+![Policy after each policy improvement step, from the random policy to the optimal one](policy_iteration_evolution.gif)
+
+Arrows are the actions the policy can take, and the number in each cell is the state's value under that policy.
+
+- **Start:** the random policy.
+- **Improvement 1:** acting greedily on the random policy's values already gives the optimal state values.
+- **Improvement 2:** the values stay the same, but the equally good actions that were missing get added.
+- **Improvement 3:** nothing changes, so the policy is stable and the algorithm stops.
+
+To make the GIF again, run `python policy_iteration_visualization.py` (needs `numpy` and `matplotlib`).
+
 ### Optimal state values
 
 ```text

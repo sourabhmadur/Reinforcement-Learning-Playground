@@ -112,9 +112,9 @@ Yes, but slowly. Changing epsilon helps far more: 0.3 does better after 100,000 
 
 ## Observations
 
-**Epsilon has to be tuned, and it depends on the step limit.** Too little exploration keeps the policy in loops, and too much means episodes don't finish. Unline es, this has to be tuned. 
+**Epsilon has to be tuned, and it depends on the step limit.** Too little exploration keeps the policy in loops, and too much means episodes don't finish. Unlike ES, this has to be tuned. 
 
-** Faster convergence ** it seems to converge slightly faster than exploring starts. This makes sense as we are exploring more aggressively at each step as opposed to only at the begining.
+**Faster convergence:** it seems to converge slightly faster than exploring starts. This makes sense as we are exploring more aggressively at each step as opposed to only at the beginning.
 
 ### Learned policy in action
 

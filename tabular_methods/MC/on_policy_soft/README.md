@@ -110,18 +110,11 @@ As with exploring starts, it first learns to avoid illegal pickups and drop-offs
 
 Yes, but slowly. Changing epsilon helps far more: 0.3 does better after 100,000 episodes than 0.1 does after 4 million on two of the three seeds, and about the same on the third.
 
-## Limitations
+## Observations
 
-**Old returns never leave the average.** This is the same problem as with exploring starts. Here is one state from the seed 0 run with epsilon 0.1, after 500,000 episodes. The taxi is at the top, just left of the wall, and the passenger is waiting at G:
+**Epsilon has to be tuned, and it depends on the step limit.** Too little exploration keeps the policy in loops, and too much means episodes don't finish. Unline es, this has to be tuned. 
 
-| Action | True value | Learned `Q` | Returns averaged |
-|---|---|---|---|
-| West (chosen by the policy) | 2 | -12.7 | 1,900 |
-| South (actually the best) | 4 | -28.3 | 210 |
-
-South leads around the wall, but its average is still full of returns from early policies that looped.
-
-**Epsilon has to be tuned, and it depends on the step limit.** Too little exploration keeps the policy in loops, and too much means episodes don't finish.
+** Faster convergence ** it seems to converge slightly faster than exploring starts. This makes sense as we are exploring more aggressively at each step as opposed to only at the begining.
 
 ### Learned policy in action
 

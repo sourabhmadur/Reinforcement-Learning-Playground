@@ -32,9 +32,7 @@ This is seed 0. The policy is evaluated on the same 100 episodes every 5,000 tra
 
 ### Watch it learn
 
-![The same Taxi ride replayed at eight points in training, with the greedy policy filling in between them](learning_animation.gif)
-
-[Full-quality video (mp4)](learning_animation.mp4), 84 seconds.
+https://github.com/user-attachments/assets/c8940a94-3685-4b0f-8729-aa558adb47ee
 
 - **One ride, replayed:** every episode shown is a real training episode that starts in the same state: the taxi in the middle, the passenger at B, going to Y. There are eight of them, from the start of training to episode 490,000.
 - **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. Each cell shows its greedy action. The taxi leaves a streak behind it and moves to the right grid after the pickup.

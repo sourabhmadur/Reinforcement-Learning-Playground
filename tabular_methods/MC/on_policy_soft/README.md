@@ -63,9 +63,7 @@ The problem with 0.7 is the step limit, not the exploration. With `MAX_TRAIN_STE
 
 ### Watch it learn
 
-![The same Taxi ride replayed at eight points in training, with the greedy policy filling in between them](learning_animation.gif)
-
-[Full-quality video (mp4)](learning_animation.mp4), 83 seconds.
+https://github.com/user-attachments/assets/1bdcdc8b-8815-4d98-8aa9-08fa18ecfaf0
 
 - **One ride, replayed:** every episode shown is a real training episode that starts in the same state: the taxi in the middle, the passenger at B, going to Y. There are eight of them, from the start of training to episode 490,000.
 - **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. Each cell shows its greedy action. The taxi leaves a streak behind it and moves to the right grid after the pickup.

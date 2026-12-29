@@ -6,11 +6,32 @@ First-visit, on-policy Monte Carlo ES from Sutton-Barto, on gymnasium's `Taxi-v4
 |---|---|
 | [on_policy_mc_control_taxi_es_first_visit.py](on_policy_mc_control_taxi_es_first_visit.py) | Trains the policy and saves the best one |
 | [on_policy_mc_control_taxi_es_inference.py](on_policy_mc_control_taxi_es_inference.py) | Runs the saved policy and records the GIF |
+| [learning_animation.py](../learning_animation.py) | Makes the learning animation for both on-policy methods |
+
+## Algorithm
+
+From Sutton-Barto
+
+![Monte Carlo ES algorithm](algorithm.png)
+
+## Environment
+
+The taxi drives on a 5x5 grid, picks up a passenger at one of four stops (R, G, Y, B) and drops them off at another.
+
+- **State:** one number from 0 to 499 that combines the taxi's row and column, where the passenger is (one of the four stops, or in the taxi) and the destination. The agent only sees the number, so it learns each state separately.
+- **Actions:** south, north, east, west, pick up and drop off.
+- **Rewards:** -1 per step, -10 for an illegal pickup or drop-off, and +20 for delivering the passenger.
 
 # What the train script does? 
 
 Trains on policy MC with exploring starts on the taxi problem, which has 500 states and 6 actions. So a total of 3000 (s,a) pairs to learn the Q value for.
 
+
+- **Exploring starts:** every episode starts from a random state and a random first action, then follows the greedy policy.
+- **Plain average:** `Q(s,a)` is the average of all returns, as in the textbook, with no discounting (`gamma = 1`).
+- **30-step limit during training:** this cuts looping episodes off early. Evaluation uses the normal 200 steps.
+
+To train it again, run `python on_policy_mc_control_taxi_es_first_visit.py` (needs `gymnasium[toy-text]`, `numpy` and `matplotlib`). It saves the best policy and the reward plot.
 
 ## Experiments and Results
 

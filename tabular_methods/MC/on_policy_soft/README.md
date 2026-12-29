@@ -7,8 +7,17 @@ First-visit, on-policy Monte Carlo control for epsilon-soft policies from Sutton
 | [on_policy_mc_control_taxi_first_visit_soft_policy.py](on_policy_mc_control_taxi_first_visit_soft_policy.py) | Trains the policy and saves the best one |
 | [on_policy_mc_control_taxi_soft_policy_inference.py](on_policy_mc_control_taxi_soft_policy_inference.py) | Runs the saved policy and records the GIF |
 | [epsilon_analysis.py](epsilon_analysis.py) | Runs the epsilon sweep and longer training, and draws their plots |
+| [learning_animation.py](../learning_animation.py) | Makes the learning animation for both on-policy methods |
 
 As with exploring starts, `Q(s,a)` is the plain average of all returns, so the limitations of the textbook algorithm stay visible.
+
+## Algorithm
+
+From Sutton-Barto
+
+![On-policy first-visit Monte Carlo control algorithm for epsilon-soft policies](algorithm.png)
+
+The Taxi environment is described on the [exploring starts page](../on_policy_es/README.md#environment).
 
 ## Design choices
 
@@ -128,5 +137,6 @@ The GIF shows the first 10 of the 100 evaluation episodes, with the normal 200-s
 
 To make the results again (needs `gymnasium[toy-text]`, `numpy`, `matplotlib` and `pillow`):
 
+- **Training and reward plot:** run `python on_policy_mc_control_taxi_first_visit_soft_policy.py`. It also saves the best policy.
 - **GIF:** run `python on_policy_mc_control_taxi_soft_policy_inference.py`.
 - **Sweep, longer training and policy plots:** run `python epsilon_analysis.py`. It uses a faster copy of the environment that gives the same scores as the training script.

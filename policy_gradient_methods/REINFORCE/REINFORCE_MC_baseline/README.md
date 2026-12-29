@@ -3,6 +3,12 @@
 Using a baseline reduces the variance in Monte-Carlo REINFORCE. The baseline used here is a value function approximator. 
 
 
+## Algorithm
+
+From Sutton-Barto
+
+![REINFORCE with baseline algorithm](algorithm.png)
+
 ## Problems encountered
 1. Episode length collapse - bug in code 
 2. learning rate sensitivity 

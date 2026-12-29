@@ -13,7 +13,7 @@ From Sutton-Barto
 
 # Problems encountered
 - nan of log prob to avoid nan -> clamp the probability output of the policy network between a small epsilon and 1-epsilon
-- single episode rewards are too spiky -> averaging of rewards over time to see the trend as single episode rewar
+- single episode rewards are too spiky -> averaging of rewards over time to see the trend
 
 # Results
 

@@ -4,8 +4,10 @@ This folder has implementations of policy iteration and value iteration for a si
 
 | Algorithm | Code |
 |---|---|
-| Policy iteration | [policy_iteration_gridworld.py](policy_iteration_gridworld.py) |
-| Value iteration | [value_iteration_gridworld.py](value_iteration_gridworld.py) |
+| Policy iteration | [policy_iteration_gridworld.py](PI_VI/policy_iteration_gridworld.py) |
+| Value iteration | [value_iteration_gridworld.py](PI_VI/value_iteration_gridworld.py) |
+
+Monte Carlo control with exploring starts, on the Taxi environment, has its own page: [MC/README.md](MC/README.md).
 
 ## Environment
 
@@ -20,11 +22,11 @@ From Sutton-Barto
 
 ### Policy iteration
 
-![Policy iteration algorithm](policy_iteration.png)
+![Policy iteration algorithm](PI_VI/policy_iteration.png)
 
 ### Value iteration
 
-![Value iteration algorithm](value_iteration.png)
+![Value iteration algorithm](PI_VI/value_iteration.png)
 
 ## Results
 
@@ -32,7 +34,7 @@ Both policy iteration and value iteration converge to the following optimal stat
 
 ### How the policy evolves in policy iteration
 
-![Policy after each policy improvement step, from the random policy to the optimal one](policy_iteration_evolution.gif)
+![Policy after each policy improvement step, from the random policy to the optimal one](PI_VI/policy_iteration_evolution.gif)
 
 Arrows are the actions the policy can take, and the number in each cell is the state's value under that policy.
 
@@ -41,7 +43,7 @@ Arrows are the actions the policy can take, and the number in each cell is the s
 - **Improvement 2:** the values stay the same, but the equally good actions that were missing get added.
 - **Improvement 3:** nothing changes, so the policy is stable and the algorithm stops.
 
-To make the GIF again, run `python policy_iteration_visualization.py` (needs `numpy` and `matplotlib`).
+To make the GIF again, run `python PI_VI/policy_iteration_visualization.py` (needs `numpy` and `matplotlib`).
 
 ### Optimal state values
 

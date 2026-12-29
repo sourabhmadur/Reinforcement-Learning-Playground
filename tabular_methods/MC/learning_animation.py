@@ -1,6 +1,7 @@
 ## Animate how both on-policy Monte Carlo methods learn one Taxi ride: the same trip, replayed as training goes on
 # Trains exploring starts and epsilon-soft with the same updates and random numbers as their training scripts, but looks
-# up Taxi's transitions in a table instead of calling env.step. Needs ffmpeg. Saves a GIF and an MP4 in each folder.
+# up Taxi's transitions in a table instead of calling env.step. Needs ffmpeg. Saves an MP4 in each folder.
+# The README videos are uploaded to GitHub by hand, because GitHub shows no player for videos in the repo.
 
 import math
 import subprocess
@@ -428,7 +429,7 @@ def make_jobs(method, scenes, policies):
 
 
 def save_video(frames, path):
-    mp4, gif = path.with_suffix(".mp4"), path.with_suffix(".gif")
+    mp4 = path.with_suffix(".mp4")
     encoder = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                                 "-r", str(FPS), "-i", "-", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", str(mp4)],
                                stdin=subprocess.PIPE)
@@ -437,9 +438,6 @@ def save_video(frames, path):
     encoder.stdin.close()
     if encoder.wait():
         raise RuntimeError("ffmpeg failed")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-vf",
-                    "fps=12,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];"
-                    "[b][p]paletteuse=dither=none:diff_mode=rectangle", str(gif)], check=True)
 
 
 if __name__ == "__main__":
@@ -451,4 +449,4 @@ if __name__ == "__main__":
             runs = [(same[0], len(same)) for same in (list(group) for _, group in groupby(jobs, key=id))]   # held frames are drawn once
             images = pool.map(draw_frame, [job for job, _ in runs], chunksize=8)
             save_video((image for image, (_, count) in zip(images, runs) for _ in range(count)), HERE / folder / "learning_animation")
-            print(f"saved {folder}/learning_animation.gif and .mp4: {len(jobs) / FPS:.0f} seconds")
+            print(f"saved {folder}/learning_animation.mp4: {len(jobs) / FPS:.0f} seconds")

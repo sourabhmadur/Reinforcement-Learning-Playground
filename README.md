@@ -6,7 +6,7 @@
 
 # Contents 
 
-1. REINFORCE - On cart pole environment
+1. Policy gradient methods - I implemented the most vanilla policy gradient method, REINFORCE, from scratch to revisit it. On cart pole environment
     - [Monte-Carlo REINFORCE](policy_gradient_methods/REINFORCE/REINFORCE_MC/README.md)
     - [Monte-Carlo REINFORCE with baseline](policy_gradient_methods/REINFORCE/REINFORCE_MC_baseline/README.md)
 2. [Tabular methods](tabular_methods/README.md) - On a simple 4x4 grid world

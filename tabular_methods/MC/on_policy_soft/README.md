@@ -61,6 +61,31 @@ The problem with 0.7 is the step limit, not the exploration. With `MAX_TRAIN_STE
 
 **The random actions don't lower the ceiling here.** `Q` measures a policy that sometimes acts randomly, so its greedy action could differ from the optimal one. In Taxi it doesn't matter: without a step limit, the best epsilon-soft policy scores 7.69 when acting greedily, for every epsilon in the sweep.
 
+### Watch it learn
+
+![The same Taxi ride replayed at eight points in training, with the greedy policy filling in between them](learning_animation.gif)
+
+[Full-quality video (mp4)](learning_animation.mp4), 83 seconds.
+
+- **One ride, replayed:** every episode shown is a real training episode that starts in the same state: the taxi in the middle, the passenger at B, going to Y. There are eight of them, from the start of training to episode 490,000.
+- **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. Each cell shows its greedy action. The taxi leaves a streak behind it and moves to the right grid after the pickup.
+- **Labels on the taxi:** `-10` is an illegal pickup or drop-off, `+20` is the delivery, and `random` is a random action from the epsilon-soft policy.
+- **Colors:** what happens if you follow the arrows from that state: it never arrives (dark), arrives with a detour (amber) or takes the best route (green).
+- **Between episodes:** the policy fast-forwards through training, and the line at the bottom shows how far along it is.
+
+The animation shows one ride. This is the share of all 400 states where the passenger isn't already at the destination:
+
+| Training episodes | Best route | Arrives, with a detour | Never arrives |
+|---|---|---|---|
+| 5,000 | 13% | 1% | 86% |
+| 50,000 | 54% | 40% | 6% |
+| 100,000 | 54% | 46% | 0% |
+| 500,000 | 72% | 28% | 0% |
+
+The random actions break the taxi out of loops, so dark states disappear much sooner than with [exploring starts](../on_policy_es/README.md), where 56% still never arrive after 50,000 episodes. This ride is first delivered around episode 50,000.
+
+This is seed 0. To make it again, run `python ../learning_animation.py` (needs `gymnasium[toy-text]`, `numpy`, `pillow` and `ffmpeg`). It makes the animations for both on-policy methods.
+
 ### What is learned first?
 
 ![Greedy policy after 5,000, 50,000 and 495,000 episodes, for a passenger waiting at B who wants to go to Y](policy_during_training.png)

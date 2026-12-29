@@ -30,6 +30,31 @@ Every ride ends in a delivery, but about half of them take a longer route than n
 
 This is seed 0. The policy is evaluated on the same 100 episodes every 5,000 training episodes.
 
+### Watch it learn
+
+![The same Taxi ride replayed at eight points in training, with the greedy policy filling in between them](learning_animation.gif)
+
+[Full-quality video (mp4)](learning_animation.mp4), 84 seconds.
+
+- **One ride, replayed:** every episode shown is a real training episode that starts in the same state: the taxi in the middle, the passenger at B, going to Y. There are eight of them, from the start of training to episode 490,000.
+- **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. Each cell shows its greedy action. The taxi leaves a streak behind it and moves to the right grid after the pickup.
+- **Labels on the taxi:** `-10` is an illegal pickup or drop-off, `+20` is the delivery, and `random` is the random first action of an exploring start.
+- **Colors:** what happens if you follow the arrows from that state: it never arrives (dark), arrives with a detour (amber) or takes the best route (green).
+- **Between episodes:** the policy fast-forwards through training, and the line at the bottom shows how far along it is.
+
+The animation shows one ride. This is the share of all 400 states where the passenger isn't already at the destination:
+
+| Training episodes | Best route | Arrives, with a detour | Never arrives |
+|---|---|---|---|
+| 5,000 | 11% | 2% | 88% |
+| 50,000 | 36% | 8% | 56% |
+| 100,000 | 46% | 27% | 27% |
+| 500,000 | 61% | 39% | 0% |
+
+Good actions spread outwards from the drop-off, one cell at a time. The policy for driving to the passenger can only improve once the ride after the pickup works. For this ride, that takes until about episode 200,000.
+
+This is seed 0. To make it again, run `python ../learning_animation.py` (needs `gymnasium[toy-text]`, `numpy`, `pillow` and `ffmpeg`). It makes the animations for both on-policy methods.
+
 ### What is learned in the initial spike?
 
 The reward jumps from about -1330 to -196 in the first 5,000 episodes. In that time, the policy only learns to stop making illegal pickups and drop-offs. It doesn't learn to deliver passengers yet.

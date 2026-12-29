@@ -12,4 +12,5 @@
 2. [Tabular methods](tabular_methods/README.md) - On a simple 4x4 grid world
     - [Policy iteration](tabular_methods/PI_VI/policy_iteration_gridworld.py)
     - [Value iteration](tabular_methods/PI_VI/value_iteration_gridworld.py)
-    - [Monte Carlo control with exploring starts](tabular_methods/MC/README.md) - on the Taxi environment
+    - [Monte Carlo control with exploring starts](tabular_methods/MC/on_policy_es/README.md) - on the Taxi environment
+    - [Monte Carlo control with an epsilon-soft policy](tabular_methods/MC/on_policy_soft/README.md) - on the Taxi environment

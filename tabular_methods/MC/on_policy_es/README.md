@@ -1,4 +1,4 @@
-# Monte Carlo Control with Exploring Starts on Taxi
+# On policy Monte Carlo Control with Exploring Starts on Taxi
 
 First-visit, on-policy Monte Carlo ES from Sutton-Barto, on gymnasium's `Taxi-v4`.
 
@@ -7,14 +7,12 @@ First-visit, on-policy Monte Carlo ES from Sutton-Barto, on gymnasium's `Taxi-v4
 | [on_policy_mc_control_taxi_es_first_visit.py](on_policy_mc_control_taxi_es_first_visit.py) | Trains the policy and saves the best one |
 | [on_policy_mc_control_taxi_es_inference.py](on_policy_mc_control_taxi_es_inference.py) | Runs the saved policy and records the GIF |
 
-The goal is to see the limitations of the textbook algorithm, so the learning update is the one from the book: `Q(s,a)` is the plain average of all returns.
+# What the train script does? 
 
-## Design choices
+Trains on policy MC with exploring starts on the taxi problem, which has 500 states and 6 actions. So a total of 3000 (s,a) pairs to learn the Q value for.
 
-- **Exploring starts:** every episode starts from a random state (any of the 500, including those with the passenger already in the taxi) and a random first action.
-- **30-step limit during training:** a deterministic policy can loop forever, so episodes need a cutoff. The longest optimal ride from a normal start takes 18 steps. Evaluation uses the normal 200 steps.
 
-## Results
+## Experiments and Results
 
 The best possible mean reward on the 100 evaluation episodes is **7.69** (from value iteration). After 500,000 training episodes, the algorithm is still below it:
 
@@ -65,20 +63,12 @@ Yes, but slowly. This is the mean reward when the same algorithm keeps training:
 
 It gets close to 7.69, but none of the runs reach it in 4 million episodes, and each extra million helps less than the one before. These runs used a faster copy of the environment that gives the same rewards as the training script.
 
-## Limitations
+## Lessons and observations 
+- **spike in reward function after 5,000 episodes** 
+We see that there is a spike in the reward function after about 5,000 episodes. That's where the model learns to not take illegal actions, like picking up or dropping off where it is not allowed. Then the reward is about -200, which is the limit on the number of steps per episode. The taxi wanders aimlessly without picking up or dropping off, and from then on, it learns the optimal policy asymptotically converging to the optimal. 
 
-**Old returns never leave the average.** Early policies loop until the cutoff, so nearly every action gets bad returns at first. Those returns describe policies that are no longer followed, but they count as much as new ones.
+- **slow convergence** As the agent learns a suboptimal policy(like the wandering policy above that it learns after ~5k episodes), the only way out of that, for a given state and action is by exploring starts landing on that state-action pair. The chance for this is about 1 in 3,000. That's probably why it takes so many episodes to get close to the true action values for all the states. Having a soft policy would make sure that we explore more aggressively compared to exploring starts as we explore at each step of the episode. 
 
-**Actions the policy doesn't pick are rarely updated.** They mostly rely on exploring starts, and each state-action pair is the start only once in 3,000 episodes. So the best action recovers slowly, while the current one keeps collecting good returns.
-
-One state from the seed 0 run shows both, after 500,000 episodes:
-
-| Action | True value | Learned `Q` | Returns averaged |
-|---|---|---|---|
-| South (chosen by the policy) | 6 | -2.6 | 6,813 |
-| East (actually the best) | 8 | -6.0 | 155 |
-
-Both values are far too low, and the better action looks worse, so the policy stays with the longer route.
 
 ### Learned policy in action
 

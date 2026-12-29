@@ -7,7 +7,10 @@ This folder has implementations of policy iteration and value iteration for a si
 | Policy iteration | [policy_iteration_gridworld.py](PI_VI/policy_iteration_gridworld.py) |
 | Value iteration | [value_iteration_gridworld.py](PI_VI/value_iteration_gridworld.py) |
 
-Monte Carlo control with exploring starts, on the Taxi environment, has its own page: [MC/README.md](MC/README.md).
+Monte Carlo control on the Taxi environment has its own pages:
+
+- [Exploring starts](MC/on_policy_es/README.md)
+- [Epsilon-soft policy](MC/on_policy_soft/README.md)
 
 ## Environment
 

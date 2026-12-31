@@ -91,10 +91,10 @@ This is the share of all 400 states where the passenger isn't already at the des
 | 0.7 | -245.55 | -133.56 | -157.46 | -111.21 | 0% |
 | 1.0 | -568.28 | -720.45 | -726.60 | -693.15 | 0% |
 
-- Learning rate alpha has a sweet spot. Too large and it oscillates forever without converging. too little and it takes its time to converge. Here, 0.1 seems to work best for 1000 episodes. 
+- Learning rate alpha has a sweet spot. Too large and it oscillates forever without converging. Too little and it takes its time to converge. Here, 0.1 seems to work best for 20,000 episodes. 
 ## Lessons
 
-- Learning rate needs to chosen based on how much experience we can afford to collect. If we have time to collect infite experience, lower learning rate is better. 
+- Learning rate needs to be chosen based on how much experience we can afford to collect. If we have time to collect infinite experience, lower learning rate is better. 
 
 - More exploration in SARSA would mean more bias in the target (since there is a higher chance of picking non-optimal q(s',a')) . This makes the convergence slow. 
 

@@ -65,7 +65,7 @@ This is the share of all 400 states where the passenger isn't already at the des
 | 0.5 | 2.41 | 7.69 | 7.69 | 7.69 | 100% |
 | 1.0 | 6.87 | 0.99 | -10.30 | -12.18 | 40% |
 
-- The graph looks very similar to SARSA
+- Unlike SARSA, epsilon barely matters here: every value from 0 to 0.5 converges to 7.69 and stays there. SARSA gets unstable at 0.2 and doesn't settle from 0.3 up. This is because the max in the target ignores the random actions the policy takes. Only epsilon = 1 (fully random) is unstable.
 
 ### Alpha sweep
 
@@ -84,15 +84,17 @@ This is the share of all 400 states where the passenger isn't already at the des
 | 0.7 | 7.61 | 7.61 | 7.62 | 7.63 | 100% |
 | 1.0 | 7.23 | 7.67 | 7.68 | 7.68 | 100% |
 
-- all alpha values eventually converge. Interestingly, alpha=1 also converges. In this case, the update is same as value iteration with backup coming from bellman optimality equation :
+- all alpha values from 0.03 up converge to 7.69 or very close to it. 0.01 is too slow to converge in 20,000 episodes. Interestingly, alpha=1 also converges. In this case, the update is same as value iteration with backup coming from bellman optimality equation :
 
-q(s,a) = r + gamma * max_a'(q(s',a')) -> bellam optimality backup
+```text
+q(s,a) = r + gamma * max_a'(q(s',a'))                            -> bellman optimality backup
 
-q(s,a) = q(s,a) + alpha*(r + gamma*max_a'(q(s',a')) - q(s,a))
-        = r + gamma * max_a'(q(s',a')) -> same as above
+q(s,a) = q(s,a) + alpha * (r + gamma * max_a'(q(s',a')) - q(s,a))
+       = r + gamma * max_a'(q(s',a'))                            -> same as above, with alpha = 1
+```
 
 
 ## Lessons and Observations
 
-- Q learning updates are same as value iteration updates when the state transitions in the underlying MDP are deterministic i.e. the next state is fixed if current state and action are fixed. 
+- Q learning updates are same as value iteration updates when alpha = 1 and the state transitions in the underlying MDP are deterministic i.e. the next state is fixed if current state and action are fixed. The difference is that Q learning only updates the state-action pairs it visits, while value iteration updates all of them in every sweep.
 

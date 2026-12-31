@@ -28,6 +28,8 @@ STEP_SECONDS = (0.17, 0.32)                  # fastest and slowest time per step
 EPISODE_SECONDS = 5.2                        # long episodes speed up to fit, within the limits above
 INTRO, RESULT, LEARN, HOLD, FORWARD = 0.7, 0.9, 0.8, 1.0, 2.0     # seconds for each part of a scene
 FORWARD_SNAPSHOTS = 10
+TEMPERATURE = 1                              # of the softmax over Q that sets the arrow lengths: lower favors the best action more
+FULL_SPEED_STEPS, SPED_UP_SECONDS = 30, 2.5  # longer episodes play this many steps normally, then the rest this quickly
 
 env = gym.make("Taxi-v4").unwrapped
 N_STATES, N_ACTIONS, IN_TAXI = 500, 6, 4
@@ -41,6 +43,15 @@ NEVER, DETOUR, OPTIMAL = 0, 1, 2
 
 
 # ---------- Training ----------
+
+def snapshot(pi, Q):
+    """The greedy policy, and the softmax probability of the four moves in every cell of the two grids."""
+    cells = [[[int(env.encode(row, col, passenger, DESTINATION)) for col in range(5)] for row in range(5)]
+             for passenger in (PASSENGER, IN_TAXI)]
+    q = np.array(Q)[np.array(cells)]
+    weights = np.exp((q - q.max(axis=-1, keepdims=True)) / TEMPERATURE)
+    return list(pi), (weights / weights.sum(axis=-1, keepdims=True))[..., :4]       # pickup and drop-off have a share too
+
 
 def train(method, snapshot_at=()):
     """Train and record the episodes to show, and policies in between for the fast-forward."""
@@ -70,7 +81,7 @@ def train(method, snapshot_at=()):
                 a, random = pi[s], False
 
         show = bool(waiting) and episode_num >= waiting[0] and start_state == START_STATE
-        before = pi[:] if show else None
+        before = snapshot(pi, Q) if show else None
         G, first_visit = 0, {}
         for s, a, r, _ in reversed(steps):
             G += r
@@ -81,9 +92,9 @@ def train(method, snapshot_at=()):
             pi[s] = Q[s].index(max(Q[s]))    # greedy action
         if show:
             waiting.pop(0)
-            scenes.append(dict(episode=episode_num, steps=steps, before=before, after=pi[:], delivered=terminated))
+            scenes.append(dict(episode=episode_num, steps=steps, before=before, after=snapshot(pi, Q), delivered=terminated))
         if episode_num in keep:
-            policies[episode_num] = pi[:]
+            policies[episode_num] = snapshot(pi, Q)
     return scenes, policies
 
 
@@ -157,18 +168,21 @@ def box(draw, x0, y0, x1, y1, radius, **style):
     draw.rounded_rectangle([x0 * SS, y0 * SS, x1 * SS, y1 * SS], radius * SS, **style)
 
 
-def arrow(draw, x, y, direction, color, size=15):
+def arrow(draw, x, y, direction, length, color):
+    """An arrow from near the middle of the cell outwards. Length is 0 to 1."""
     dx, dy = STEP[direction]
     px, py = -dy, dx
-    tip, tail, neck = (x + dx * size, y + dy * size), (x - dx * size, y - dy * size), (x + dx * size * 0.2, y + dy * size * 0.2)
-    draw.line([tail[0] * SS, tail[1] * SS, (x + dx * size * 0.6) * SS, (y + dy * size * 0.6) * SS], fill=color, width=int(3.4 * SS))
-    draw.polygon([(tip[0] * SS, tip[1] * SS), ((neck[0] + px * 8.5) * SS, (neck[1] + py * 8.5) * SS),
-                  ((neck[0] - px * 8.5) * SS, (neck[1] - py * 8.5) * SS)], fill=color)
+    start, tip, head = 7, 7 + 28 * length, min(11, 5 + 9 * length)
+    point = lambda along, side=0: ((x + dx * along + px * side) * SS, (y + dy * along + py * side) * SS)
+    if tip - head > start:
+        draw.line([point(start), point(tip - head + 1)], fill=color, width=int(3.4 * SS))
+    draw.polygon([point(tip), point(tip - head, head * 0.65), point(tip - head, -head * 0.65)], fill=color)
 
 
 def draw_board(draw, board, view, focus):
-    """view = (policy, status, new policy, new status, progress from old to new)."""
-    pi0, status0, pi1, status1, t = view
+    """view = (snapshot, status, new snapshot, new status, progress from old to new)."""
+    (pi0, lengths0), status0, (pi1, lengths1), status1, t = view
+    lengths = lengths0[board] + (lengths1[board] - lengths0[board]) * t
     passenger = IN_TAXI if board else PASSENGER
     dim = 0.45 + 0.55 * focus
     color = mix(BG, INK, 0.35 + 0.65 * focus)
@@ -187,7 +201,9 @@ def draw_board(draw, board, view, focus):
                 box(draw, x - half, y - half, x + half, y + half, 10, outline=mix(tile, INK, math.sin(math.pi * t)), width=3)
             if a < 4:
                 bright = 0.5 if status1[s] == NEVER else 0.95
-                arrow(draw, x, y, a, mix(tile, INK, bright * strength))
+                for move in sorted(range(4), key=lambda move: move == a):      # the best action is drawn last, on top
+                    if move == a or lengths[row, col, move] > 0.05:
+                        arrow(draw, x, y, move, lengths[row, col, move], mix(tile, INK, bright * strength if move == a else 0.3 * dim))
             else:
                 legal = MODEL[s][a][1] != -10
                 label = "pick up" if a == 4 else "drop off"
@@ -229,6 +245,16 @@ def draw_taxi(image, x, y, direction, on_board):
 
 def episode_clock(steps):
     return min(max(EPISODE_SECONDS / len(steps), STEP_SECONDS[0]), STEP_SECONDS[1])
+
+
+def drive_times(steps):
+    """How many steps have been driven in each frame."""
+    clock, n = episode_clock(steps), min(len(steps), FULL_SPEED_STEPS)
+    times = [f / FPS / clock for f in range(1, int(n * clock * FPS) + 1)]
+    if len(steps) > n:
+        frames = round(SPED_UP_SECONDS * FPS)
+        times += [n + (len(steps) - n) * f / frames for f in range(1, frames + 1)]
+    return times
 
 
 def taxi_at(steps, time):
@@ -322,6 +348,7 @@ def draw_key(draw):
         box(draw, x, 622, x + 14, 636, 4, fill=mix(TILE[k], INK, 0.1))
         text(draw, (x + 22, 629), label, 14, MUTED, anchor="lm")
         x += width
+    text(draw, (LEFTS[1] + BOARD, 629), "Arrow length: softmax of Q. Bright: best action", 14, MUTED, anchor="rm")
 
 
 def draw_timeline(draw, marks, episode):
@@ -355,7 +382,8 @@ def draw_frame(job):
         text(draw, (LEFTS[1] + BOARD, 88), "training\u2026", 22, STREAK, bold=True, anchor="ra")
     else:
         reward = int(sum(r for _, _, r, _ in steps[:len(steps) if done else i + (time > i)]))
-        text(draw, (LEFTS[1] + BOARD, 44), f"step {min(i + 1, len(steps))} of {MAX_TRAIN_STEPS}", 15, MUTED, anchor="ra")
+        speed = "sped up  \u00b7  " if kind == "drive" and time > FULL_SPEED_STEPS else ""
+        text(draw, (LEFTS[1] + BOARD, 44), f"{speed}step {min(i + 1, len(steps))} of {MAX_TRAIN_STEPS}", 15, MUTED, anchor="ra")
         text(draw, (LEFTS[1] + BOARD, 74), f"Reward {reward}".replace("-", "\u2212"), 30,
              RED if reward < 0 else (94, 224, 190) if reward > 0 else MUTED, bold=True, anchor="ra")
     for b in (0, 1):
@@ -390,7 +418,9 @@ def draw_frame(job):
         if done and scene["delivered"]:
             pill(draw, x, y - 44, "+20", GOLD, 1.0, size=17)
     if caption:
-        text(draw, (40, 660), caption, 22, INK)
+        result, _, learned = caption.partition("\n")
+        text(draw, (40, 652), result, 22, INK)
+        text(draw, (40, 683), learned, 15, MUTED)
     return image.resize((W, H), Image.LANCZOS).tobytes()
 
 
@@ -400,15 +430,26 @@ def make_jobs(method, scenes, policies):
     for scene in scenes:
         scene["marks"] = [s["episode"] for s in scenes]
     for n, scene in enumerate(scenes):
-        steps, clock = scene["steps"], episode_clock(scene["steps"])
-        before, after = policy_status(scene["before"], V), policy_status(scene["after"], V)
+        steps = scene["steps"]
+        before, after = policy_status(scene["before"][0], V), policy_status(scene["after"][0], V)
         old, new = (scene["before"], before), (scene["after"], after)
         still, result = (*old, *old, 0.0), result_text(scene, V)
         jobs += [(method, "drive", scene, still, 0.0, "")] * round(INTRO * FPS)
-        jobs += [(method, "drive", scene, still, f / FPS / clock, "") for f in range(1, int(len(steps) * clock * FPS) + 1)]
+        if "during" in scene:                # the policy changes at every step, not only after the episode
+            path = [old, old]                # the change from a step is shown while the next step is driven
+            for now in scene["during"]:
+                (pi, _), status = path[-1]
+                path.append((now, status if now[0] == pi else policy_status(now[0], V)))
+            for time in drive_times(steps):
+                i = min(int(time), len(steps) - 1)
+                jobs.append((method, "drive", scene, (*path[i], *path[i + 1], ease(time - i)), time, ""))
+            old = new
+            still = (*new, *new, 0.0)
+        else:
+            jobs += [(method, "drive", scene, still, time, "") for time in drive_times(steps)]
         jobs += [(method, "learn", scene, still, 0, result)] * round(RESULT * FPS)
-        n_changed = sum(a != b for a, b in zip(scene["before"], scene["after"]))
-        learned = result + f"  It changes {n_changed or 'no'} arrow{'s' * (n_changed != 1)}."
+        n_changed = sum(a != b for a, b in zip(scene["before"][0], scene["after"][0]))
+        learned = result + f"\nThe best action changed in {n_changed or 'no'} state{'s' * (n_changed != 1)}."
         frames = round(LEARN * FPS)
         jobs += [(method, "learn", scene, (*old, *new, ease((f + 1) / frames)), 0, learned) for f in range(frames)]
         jobs += [(method, "learn", scene, (*new, *new, 0.0), 0, learned)] * round((HOLD if n + 1 < len(scenes) else 3 * HOLD) * FPS)
@@ -416,8 +457,8 @@ def make_jobs(method, scenes, policies):
             first, last = scene["episode"], scenes[n + 1]["episode"]
             between = [e for e in sorted(policies) if first < e < last]
             picks = [between[k] for k in np.unique(np.linspace(0, len(between) - 1, FORWARD_SNAPSHOTS).astype(int))] if between else []
-            path = [new] + [(policies[e], policy_status(policies[e], V)) for e in picks]
-            path.append((scenes[n + 1]["before"], policy_status(scenes[n + 1]["before"], V)))
+            path = [new] + [(policies[e], policy_status(policies[e][0], V)) for e in picks]
+            path.append((scenes[n + 1]["before"], policy_status(scenes[n + 1]["before"][0], V)))
             episodes = [first] + picks + [last]
             frames = round(FORWARD * FPS)
             for f in range(frames):
@@ -440,13 +481,17 @@ def save_video(frames, path):
         raise RuntimeError("ffmpeg failed")
 
 
+def render(pool, method, scenes, policies, path):
+    jobs = make_jobs(method, scenes, policies)
+    runs = [(same[0], len(same)) for same in (list(group) for _, group in groupby(jobs, key=id))]   # held frames are drawn once
+    images = pool.map(draw_frame, [job for job, _ in runs], chunksize=8)
+    save_video((image for image, (_, count) in zip(images, runs) for _ in range(count)), path)
+    print(f"saved {path.parent.name}/{path.name}.mp4: {len(jobs) / FPS:.0f} seconds")
+
+
 if __name__ == "__main__":
     with ProcessPoolExecutor(max_workers=10) as pool:
         methods = {"es": "on_policy_es", "soft": "on_policy_soft"}
         results = dict(zip(methods, pool.map(train, methods)))
         for method, folder in methods.items():
-            jobs = make_jobs(method, *results[method])
-            runs = [(same[0], len(same)) for same in (list(group) for _, group in groupby(jobs, key=id))]   # held frames are drawn once
-            images = pool.map(draw_frame, [job for job, _ in runs], chunksize=8)
-            save_video((image for image, (_, count) in zip(images, runs) for _ in range(count)), HERE / folder / "learning_animation")
-            print(f"saved {folder}/learning_animation.mp4: {len(jobs) / FPS:.0f} seconds")
+            render(pool, method, *results[method], HERE / folder / "learning_animation")

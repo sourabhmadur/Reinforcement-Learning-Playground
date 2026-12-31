@@ -53,10 +53,11 @@ This is seed 0. The policy is evaluated on the same 100 episodes every 5,000 tra
 
 ### Watch it learn
 
-https://github.com/user-attachments/assets/c8940a94-3685-4b0f-8729-aa558adb47ee
+https://github.com/user-attachments/assets/726b5d9f-9c78-4374-a198-764e62597c2a
 
 - **One ride, replayed:** every episode shown is a real training episode that starts in the same state: the taxi in the middle, the passenger at B, going to Y. There are eight of them, from the start of training to episode 490,000.
-- **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. Each cell shows its greedy action. The taxi leaves a streak behind it and moves to the right grid after the pickup.
+- **Two grids:** the left one is the policy for driving to the passenger, and the right one is for when the passenger is in the taxi. The taxi leaves a streak behind it and moves to the right grid after the pickup.
+- **Arrows:** the bright arrow is the greedy action. Arrow lengths are a softmax over the `Q` values of all six actions in that state (temperature 1), so four tiny arrows mean the agent hasn't learned a preference yet, and one long arrow means a clear one. This is only for the drawing: the agent doesn't use softmax to choose actions.
 - **Labels on the taxi:** `-10` is an illegal pickup or drop-off, `+20` is the delivery, and `random` is the random first action of an exploring start.
 - **Colors:** what happens if you follow the arrows from that state: it never arrives (dark), arrives with a detour (amber) or takes the best route (green).
 - **Between episodes:** the policy fast-forwards through training, and the line at the bottom shows how far along it is.

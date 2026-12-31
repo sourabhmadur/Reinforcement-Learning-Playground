@@ -1,6 +1,8 @@
-## Sweeps over epsilon and alpha (step size) for SARSA on Taxi
-# Trains with run_episode from sarsa_taxi.py, so this is exactly the same algorithm. Takes about a minute.
+## Sweeps over epsilon and alpha (step size) for the TD methods on Taxi
+# Run: python sweep_analysis.py sarsa (or q_learning). Trains with run_episode from the method's own script. Takes about a minute.
 
+import importlib
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -8,9 +10,10 @@ import gymnasium as gym
 import matplotlib.pyplot as plt
 import numpy as np
 
-import sarsa_taxi as sarsa
-
 HERE = Path(__file__).parent
+METHODS = ["sarsa", "q_learning"]
+sys.path += [str(HERE / method) for method in METHODS]
+OPTIMAL_REWARD = 7.69                        # best possible on the 100 evaluation episodes (from value iteration)
 ALPHA, EPSILON = 0.1, 0.1                    # the values in the training script, kept fixed while the other one is swept
 ALPHAS = [0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
 EPSILONS = [0, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 1.0]
@@ -21,18 +24,19 @@ COLORS = ["#9ecae1", "#4292c6", "#08306b", "#2a8a3e", "#e6a700", "#d9731a", "#c6
 
 
 def train(setting):
-    """Evaluation reward every EVAL_EVERY episodes for one (alpha, epsilon, seed)."""
-    alpha, epsilon, seed = setting
-    sarsa.ALPHA, sarsa.EPSILON = alpha, epsilon
+    """Evaluation reward every EVAL_EVERY episodes for one (method, alpha, epsilon, seed)."""
+    method, alpha, epsilon, seed = setting
+    script = importlib.import_module(f"{method}_taxi")
+    script.ALPHA, script.EPSILON = alpha, epsilon
     rng = np.random.default_rng(seed)
     env, eval_env = gym.make("Taxi-v4"), gym.make("Taxi-v4")
     env.reset(seed=seed)
     Q = np.zeros((env.observation_space.n, env.action_space.n))
     rewards = []
     for episode_num in range(1, N_EPISODES + 1):
-        sarsa.run_episode(env, rng, Q)
+        script.run_episode(env, rng, Q)
         if episode_num % EVAL_EVERY == 0:
-            rewards.append(sarsa.evaluate(eval_env, sarsa.get_greedy_policy(Q)))
+            rewards.append(script.evaluate(eval_env, script.get_greedy_policy(Q)))
     return rewards
 
 
@@ -54,7 +58,7 @@ def plot_sweep(name, values, runs, path):
     for ax, ylim, title in zip(axes, [(-420, 25), (-12, 9)], [f"Mean of {len(SEEDS)} seeds", "Zoomed in near the optimum"]):
         for value, color in zip(values, COLORS):
             ax.plot(episodes, np.mean(runs[value], axis=0), color=color, lw=1.8, label=f"{name} {value}")
-        ax.axhline(sarsa.OPTIMAL_REWARD, color="#666666", lw=1, ls="--", label=f"optimal ({sarsa.OPTIMAL_REWARD})")
+        ax.axhline(OPTIMAL_REWARD, color="#666666", lw=1, ls="--", label=f"optimal ({OPTIMAL_REWARD})")
         ax.set_title(title, loc="left")
         ax.set(xlabel="training episodes (thousands)", ylabel="mean reward (100 episodes)", ylim=ylim)
         ax.grid(axis="y", color="#e7e7e7", lw=0.8)
@@ -65,12 +69,15 @@ def plot_sweep(name, values, runs, path):
 
 
 if __name__ == "__main__":
-    settings = sorted({(ALPHA, e, s) for e in EPSILONS for s in SEEDS} | {(a, EPSILON, s) for a in ALPHAS for s in SEEDS})
+    if len(sys.argv) != 2 or sys.argv[1] not in METHODS:
+        sys.exit(f"usage: python sweep_analysis.py {'|'.join(METHODS)}")
+    method = sys.argv[1]
+    settings = sorted({(method, ALPHA, e, s) for e in EPSILONS for s in SEEDS} | {(method, a, EPSILON, s) for a in ALPHAS for s in SEEDS})
     with ProcessPoolExecutor(max_workers=9) as pool:
         results = dict(zip(settings, pool.map(train, settings)))
-    by_epsilon = {e: [results[ALPHA, e, s] for s in SEEDS] for e in EPSILONS}
-    by_alpha = {a: [results[a, EPSILON, s] for s in SEEDS] for a in ALPHAS}
+    by_epsilon = {e: [results[method, ALPHA, e, s] for s in SEEDS] for e in EPSILONS}
+    by_alpha = {a: [results[method, a, EPSILON, s] for s in SEEDS] for a in ALPHAS}
     print_table("epsilon", EPSILONS, by_epsilon)
     print_table("alpha", ALPHAS, by_alpha)
-    plot_sweep("epsilon", EPSILONS, by_epsilon, HERE / "epsilon_sweep.png")
-    plot_sweep("alpha", ALPHAS, by_alpha, HERE / "alpha_sweep.png")
+    plot_sweep("epsilon", EPSILONS, by_epsilon, HERE / method / "epsilon_sweep.png")
+    plot_sweep("alpha", ALPHAS, by_alpha, HERE / method / "alpha_sweep.png")

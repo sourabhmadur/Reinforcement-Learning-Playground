@@ -12,6 +12,7 @@ The methods on the Taxi environment have their own pages:
 - [Monte Carlo control with exploring starts](MC/on_policy_es/README.md)
 - [Monte Carlo control with an epsilon-soft policy](MC/on_policy_soft/README.md)
 - [SARSA](TD/sarsa/README.md)
+- [Q-learning](TD/q_learning/README.md)
 
 ## Environment
 

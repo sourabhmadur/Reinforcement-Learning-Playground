@@ -15,3 +15,4 @@
     - [Monte Carlo control with exploring starts](tabular_methods/MC/on_policy_es/README.md) - on the Taxi environment
     - [Monte Carlo control with an epsilon-soft policy](tabular_methods/MC/on_policy_soft/README.md) - on the Taxi environment
     - [SARSA](tabular_methods/TD/sarsa/README.md) - on the Taxi environment
+    - [Q-learning](tabular_methods/TD/q_learning/README.md) - on the Taxi environment
